@@ -1,15 +1,15 @@
-# Contribution [#]: [Issue Title]
+# Contribution [1]: Fix Gitlab/JsonSafeParse: lib/gitlab/graphql/pagination/keyset/connection.rb
 
-**Contribution Number:** [1 / 2 / 3]  
+**Contribution Number:** [1]  
 **Student:** [Your Name]  
-**Issue:** [GitLab issue link]  
-**Status:** [Phase 1 / Phase 2 / Phase 3 / Phase 4]
+**Issue:** [GitLab issue link](https://gitlab.com/gitlab-org/gitlab/-/issues/586070#note_3118224734)
+**Status:** [Phase 1]
 
 ---
 
 ## Why I Chose This Issue
 
-[1-2 paragraphs explaining why this issue interests you, how it matches your skills/learning goals, what you hope to learn]
+This Merge Request addresses the `Gitlab/JsonSafeParse` violation in `lib/gitlab/graphql/pagination/keyset/connection.rb` by replacing `Gitlab::Json.parse` with `Gitlab::Json.safe_parse`. This change enhances system stability by enforcing size and depth limits on JSON parsing, effectively preventing potential resource exhaustion from malicious or excessively large payloads. I chose this task as part of my onboarding to familiarize myself with GitLab's security best practices and the internal contribution workflow.
 
 ---
 
