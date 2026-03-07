@@ -1,15 +1,15 @@
-# Contribution [1]: Fix Gitlab/JsonSafeParse: lib/gitlab/graphql/pagination/keyset/connection.rb
+# Contribution 1: Fix Gitlab/JsonSafeParse: lib/gitlab/graphql/pagination/keyset/connection.rb
 
-**Contribution Number:** [1]  
-**Student:** [Your Name]  
+**Contribution Number:** 1  
+**Student:** Hsin-Ya Chien  
 **Issue:** [GitLab issue link](https://gitlab.com/gitlab-org/gitlab/-/issues/586070#note_3118224734)
-**Status:** [Phase 1]
+**Status:** Phase 1
 
 ---
 
 ## Why I Chose This Issue
 
-This Merge Request addresses the `Gitlab/JsonSafeParse` violation in `lib/gitlab/graphql/pagination/keyset/connection.rb` by replacing `Gitlab::Json.parse` with `Gitlab::Json.safe_parse`. This change enhances system stability by enforcing size and depth limits on JSON parsing, effectively preventing potential resource exhaustion from malicious or excessively large payloads. I chose this task as part of my onboarding to familiarize myself with GitLab's security best practices and the internal contribution workflow.
+This Issue tries to addresses the `Gitlab/JsonSafeParse` violation in `lib/gitlab/graphql/pagination/keyset/connection.rb` by replacing `Gitlab::Json.parse` with `Gitlab::Json.safe_parse`. This change can enhance system stability by enforcing size and depth limits on JSON parsing, effectively preventing potential resource exhaustion from malicious or excessively large payloads. I chose this task as part of my onboarding to familiarize myself with GitLab's security best practices and the internal contribution workflow.
 
 ---
 
@@ -17,19 +17,19 @@ This Merge Request addresses the `Gitlab/JsonSafeParse` violation in `lib/gitlab
 
 ### Problem Description
 
-[In your own words, what's broken or missing?]
+Using `Gitlab::Json.parse` poses a security risk, as it may lead to resource exhaustion when processing malicious or excessively large payloads.
 
 ### Expected Behavior
 
-[What should happen?]
+Implement `Gitlab::Json.safe_parse` to enforce stricter limits on JSON parsing, thus preventing potential resource exhaustion and improve system resilience.
 
 ### Current Behavior
 
-[What actually happens?]
+The codebase currently uses `Gotlab::Json.parse`, which lacks these protective constraints.
 
 ### Affected Components
 
-[Which parts of the codebase are involved?]
+`lib/gitlab/graphql/pagination/keyset/connection.rb`
 
 ---
 
