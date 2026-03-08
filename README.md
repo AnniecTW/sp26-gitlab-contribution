@@ -2,14 +2,14 @@
 
 **Contribution Number:** 1  
 **Student:** Hsin-Ya Chien  
-**Issue:** [GitLab issue link](https://gitlab.com/gitlab-org/gitlab/-/issues/586070#note_3118224734)
+**Issue:** [GitLab issue link](https://gitlab.com/gitlab-org/gitlab/-/issues/586111)
 **Status:** Phase 1
 
 ---
 
 ## Why I Chose This Issue
 
-This Issue tries to addresses the `Gitlab/JsonSafeParse` violation in `lib/gitlab/graphql/pagination/keyset/connection.rb` by replacing `Gitlab::Json.parse` with `Gitlab::Json.safe_parse`. This change can enhance system stability by enforcing size and depth limits on JSON parsing, effectively preventing potential resource exhaustion from malicious or excessively large payloads. I chose this task as part of my onboarding to familiarize myself with GitLab's security best practices and the internal contribution workflow.
+This Issue tries to addresses the `Gitlab/JsonSafeParse` violation in `ee/app/models/ee/application_setting.rb` by replacing `Gitlab::Json.parse` with `Gitlab::Json.safe_parse`. This change can enhance system stability by enforcing size and depth limits on JSON parsing, effectively preventing potential resource exhaustion from malicious or excessively large payloads. I chose this task as part of my onboarding to familiarize myself with GitLab's security best practices and the internal contribution workflow.
 
 ---
 
@@ -29,7 +29,7 @@ The codebase currently uses `Gotlab::Json.parse`, which lacks these protective c
 
 ### Affected Components
 
-`lib/gitlab/graphql/pagination/keyset/connection.rb`
+`ee/app/models/ee/application_setting.rb`
 
 ---
 
