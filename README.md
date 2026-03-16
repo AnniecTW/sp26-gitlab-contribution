@@ -3,7 +3,7 @@
 **Contribution Number:** 1  
 **Student:** Hsin-Ya Chien  
 **Issue:** [GitLab issue link](https://gitlab.com/gitlab-org/gitlab/-/issues/586111)
-**Status:** Phase 2
+**Status:** Phase 3
 
 ---
 
@@ -132,51 +132,42 @@ This ensures:
 
 ### Unit Tests
 
-- [ ] Test case 1: [Description]
-- [ ] Test case 2: [Description]
-- [ ] Test case 3: [Description]
-
 ### Integration Tests
 
-- [ ] Integration scenario 1
-- [ ] Integration scenario 2
+- [x] Relied on existing CI suite: Since this is a minor refactor replacing `Gitlab::Json.parse(value)` with `Gitlab::Json.safe_parse(value)`, no new automated tests were added per instruction. I have verified that the existing test pipeline passed successfully.
 
 ### Manual Testing
-
-[What you tested manually and results]
 
 ---
 
 ## Implementation Notes
 
-### Week [X] Progress
+### Week 3 Progress
 
-[What you built this week, challenges faced, decisions made]
+I replaced `Gitlab::Json.parse(value)` with `Gitlab::Json.safe_parse(value)` in `ee/app/models/ee/application_setting.rb` and successfully passed the full CI/CD pipeline.
 
-### Week [Y] Progress
-
-[Continue documenting as you work]
+### Week 4 Progress
 
 ### Code Changes
 
-- **Files modified:** [List]
-- **Key commits:** [Links to important commits]
-- **Approach decisions:** [Why you chose certain approaches]
+- **Files modified:** `ee/app/models/ee/application_setting.rb`
+- **Key commits:** https://gitlab.com/gitlab-org/gitlab/-/merge_requests/226932/diffs?commit_id=31ac44442cd0e8d5019500785d1b41b07c6942c3
+- **Approach decisions:** Opted for `Gitlab::Json.safe_parse` to adhere to GitLab's security best practice for handling potentially complex JSON input, ensuring robustness against parsing-related vulnerabilities.
 
 ---
 
 ## Merge Request
 
-**MR Link:** [GitLab MR URL when submitted]
+**MR Link:** https://gitlab.com/gitlab-org/gitlab/-/merge_requests/226932
 
-**MR Description:** [Draft or final MR description - much of the content above can be adapted]
+**MR Description:** Replace unsafe `Gitlab::Json.parse` with `Gitlab::Json.safe_parse` in `ee/app/models/ee/application_setting.rb` to add built-in protections against DoS attacks from excessively large or deeply nested JSON payloads.
 
 **Maintainer Feedback:**
 
 - [Date]: [Summary of feedback received]
 - [Date]: [How you addressed it]
 
-**Status:** [Awaiting review / Iterating / Approved / Merged]
+**Status:** Awaiting review
 
 ---
 
@@ -184,20 +175,19 @@ This ensures:
 
 ### Technical Skills Gained
 
-[What you learned technically]
+- **Secure Parsing Practices:** Learned how to mitigate security risks from deeply nested or oversized JSON payloads by implementing parsing limits.
+- **Advanced Git Workflow:** Gained hands-on experience with collaborative Git workflows, including interactive rebase, cherry-picking, and optimizing remote protocols (SSH vs. HTTPS) to maintain a clean commit history in a large codebase.
 
 ### Challenges Overcome
 
-[What was hard and how you solved it]
+The upstream main branch was 1600+ commits ahead, leading to significant rebase conflicts and "Server Load" errors during HTTP fetches. I successfully resolved this by switching to SSH protocol for stable data transfer, resetting my local main to match the upstream head, and using `git cherry-pick` to move my changes onto the latest branch. This process eliminated unrelated conflicts and resulted in a single, clean commit.
 
 ### What I'd Do Differently Next Time
 
-[Reflection on your process]
+Next time, I will regularly fetch and rebase from upstream during development and again before pushing changes. Staying synchronized with the main branch incrementally is much more efficient than resolving a massive divergence at the end.
 
 ---
 
 ## Resources Used
 
-- [Link to helpful documentation]
-- [Tutorial or Stack Overflow post that helped]
-- [GitLab issues with similar problems]
+- https://docs.gitlab.com/development/secure_coding_guidelines/#when-to-use-gitlabjsonparse
