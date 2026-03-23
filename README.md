@@ -3,7 +3,7 @@
 **Contribution Number:** 1  
 **Student:** Hsin-Ya Chien  
 **Issue:** [GitLab issue link](https://gitlab.com/gitlab-org/gitlab/-/issues/586111)
-**Status:** Phase 3
+**Status:** Phase 4
 
 ---
 
@@ -113,7 +113,7 @@ This ensures:
    - Run the reproduction spec to confirm that deeply nested payloads are now rejected.
    - Verify that normal JSON payloads continue to parse correctly.
 
-**Implement:** [Link to your branch/commits as you work]
+**Implement:** https://gitlab.com/gitlab-org/gitlab/-/merge_requests/226932/diffs?commit_id=31ac44442cd0e8d5019500785d1b41b07c6942c3
 
 **Review:**
 
