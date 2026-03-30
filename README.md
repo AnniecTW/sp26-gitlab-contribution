@@ -188,6 +188,70 @@ Next time, I will regularly fetch and rebase from upstream during development an
 
 ---
 
+## MR Iteration Summary (safe_parse & allowed_integrations)
+
+### Background
+
+During the initial MR review, the maintainer raised a concern about whether the `safe_parse` limits could accidentally block legitimate use cases for `allowed_integrations`.
+
+After reviewing the data structure, we confirmed that:
+
+- `allowed_integrations` is a **flat array of strings**
+- The total number of possible integrations is **small (~40–50)**
+- The actual payload size is far below all `safe_parse` limits (depth, size, elements)
+
+This means the constraints are **safe and will not affect valid usage**.
+
+---
+
+### What I Added
+
+To address the feedback, I added test cases to verify that `safe_parse` correctly rejects malicious or extreme inputs:
+
+- **Deeply nested JSON**
+  - Ensures protection against excessive recursion (DoS scenarios)
+
+- **Oversized JSON payload**
+  - Verifies enforcement of size limits
+
+- **Nil input handling**
+  - Confirms expected behavior for edge cases
+
+These tests focus on **boundary conditions and failure scenarios**, rather than normal usage.
+
+---
+
+### Outcome
+
+- Confirmed that `safe_parse` limits are **well within safe bounds**
+- Added tests to ensure protections are **actively enforced**
+- Improved confidence that the parsing logic is **robust against malformed input**
+
+---
+
+### Note on CI/CD
+
+After pushing the updates, several pipeline jobs failed (e.g., eslint, storybook build).
+
+Based on log review, these failures appear to be:
+
+- unrelated to the changes in this MR
+- likely caused by limitations in the forked CI environment (e.g., missing generated assets)
+
+The branch has been rebased to the latest `master`, but the issue persists.
+
+---
+
+### Reflection
+
+This iteration helped me better understand:
+
+- how to validate **security-related constraints** with test cases
+- the difference between **theoretical limits vs real-world data bounds**
+- and how CI environments can behave differently between forks and main repositories
+
+---
+
 ## Resources Used
 
 - https://docs.gitlab.com/development/secure_coding_guidelines/#when-to-use-gitlabjsonparse
