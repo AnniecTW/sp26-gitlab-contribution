@@ -2,12 +2,12 @@
 
 - Added Contribution 2
 
-# Contribution 2: [Issue Title]
+# Contribution 2: Roll out ErrorState component consistently across all Vue pages
 
 **Contribution Number:** 2
 **Student:** Hsin-Ya Chien
 **Issue:** [GitLab issue link](https://gitlab.com/gitlab-org/developer-relations/contributor-success/contributors-gitlab-com/-/work_items/151)
-**Status:** Phase 1
+**Status:** Phase 2
 
 ---
 
@@ -211,17 +211,17 @@ catch (error) {
 **Review:**
 Self-review checklist:
 
-- []`ErrorState` imported in all 10 pages
-- []`error = ref(null)` declared in each page
-- []**All** API calls wrapped in try/catch
-- []`error.value = e` set in catch blocks
-- []Template has `<template v-if="error"><ErrorState /></template>` before main content
-- []No anti-pattern
-- []No `return []` without setting error
-- Tests updated for error scenarios
-- Follows Vue 3 Composition API conventions
-- Commit messages follow GitLab conventions
-- MR descriptions explain what/why clearly
+- [ ] `ErrorState` imported in all 10 pages
+- [ ] `error = ref(null)` declared in each page
+- [ ] **All** API calls wrapped in try/catch
+- [ ] `error.value = e` set in catch blocks
+- [ ] Template has `<template v-if="error"><ErrorState /></template>` before main content
+- [ ] No anti-pattern
+- [ ] No `return []` without setting error
+- [ ] Tests updated for error scenarios
+- [ ] Follows Vue 3 Composition API conventions
+- [ ] Commit messages follow GitLab conventions
+- [ ] MR descriptions explain what/why clearly
 
 **Evaluate:**
 
