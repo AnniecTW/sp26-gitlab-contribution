@@ -50,21 +50,7 @@ From reading the issue thread, I understand the issue aims to standardize error 
 
 ## Reproduction Process
 
-### Environment Setup
-
-[Notes on setting up GDK or development environment - challenges you faced, how you solved them]
-
-### Steps to Reproduce
-
-1. [Step 1]
-2. [Step 2]
-3. [Observed result]
-
-### Reproduction Evidence
-
-- **Commit showing reproduction:** [Link to commit in your fork]
-- **Screenshots/logs:** [If applicable]
-- **My findings:** [What you discovered during reproduction]
+No reproduction is needed since this is not a bug fix—it’s a feature rollout. The ErrorState component is already working properly on four pages, so the same pattern can simply be applied to the other pages.
 
 ---
 
@@ -72,31 +58,197 @@ From reading the issue thread, I understand the issue aims to standardize error 
 
 ### Analysis
 
-[Your analysis of the root cause - what's causing the issue?]
+10 Vue pages make API calls but lack error handling. When requests fail, users see no feedback. Pages either freeze in loading state, show stale data, or fail silently. This creates poor UX and makes debugging difficult.
+
+The `ErrorState.vue` component already exist and works in 4 pages, but hasn't been rolled out consistently. Some pages even use anti-patterns (checking response.status === 200 only) that miss network failures.
 
 ### Proposed Solution
 
-[High-level description of your fix approach]
+Systematically apply the canonical `ErrorState` pattern to all 10 pages:
+
+- Add `error = ref(null)` state
+- Wrap API calls in try/catch
+- Set `error.value = e` on failure
+- Render `<ErrorState />` conditionally
+
+Split into 3 MRs by complexity: simple pages first, multi-call pages second, and `IssuesPage.vue` (Promise.all + error swallowing) last.
 
 ### Implementation Plan
 
-Using UMPIRE framework (adapted):
+**Understand:** 10 pages need consistent error handling using the existing `ErrorState` component. This is a rollout task, not new feature development. The challenge is applying it correctly across different API patterns (single axios calls, multiple calls, concurrent Promise.all).
 
-**Understand:** [Restate the problem]
+**Match:**
+Canonical pattern (ActivitiesPage.vue):
 
-**Match:** [What similar patterns/solutions exist in the codebase?]
+```
+<script setup>
+import ErrorState from '~/common/components/ErrorState.vue';
 
-**Plan:** [Step-by-step implementation plan]
+const error = ref(null);
 
-1. [Modify file X to do Y]
-2. [Add function Z]
-3. [Update tests]
+const fetchData = async () => {
+  try {
+    const response = await axios.get('/api/v1/...');
+    // handle response
+  } catch (e) {
+    error.value = e;
+  }
+};
+</script>
+
+<template>
+  <template v-if="error">
+    <ErrorState />
+  </template>
+  <template v-else>
+    <!-- page content -->
+  </template>
+</template>
+```
+
+Anti-pattern to avoid (ManageIssuePage.vue):
+
+```
+// Don't do this - misses network errors
+if (response.status === 200) { ... } else { error.value = true; }
+
+```
+
+Apollo pattern (IssuesPage.vue - needs fixing):
+
+```
+// Current: silently swallows errors
+catch (error) {
+  console.error('Failed to load issues for label:', label, error);
+  return []; // ← no user feedback
+}
+
+// Should be: fail fast
+try {
+  const results = await Promise.all(queryPromises);
+} catch (e) {
+  error.value = e; // ← show ErrorState
+}
+```
+
+**Plan:**
+
+**MR 1**
+
+1. Modify `HackathonPage.vue`:
+
+- Import `ErrorState` component
+- Add `const error = ref(null)`
+- Wrap existing axios call in try/catch
+- Set `error.value = e` in catch block
+- Add `<template v-if="error"><ErrorState /></template>` at top of template
+
+2. Repeat for:
+
+- `LeaderboardPage.vue`
+- `RewardsPage.vue`
+- `OrganizationsPage.vue`
+
+3. Update tests:
+
+- Add test case: mock API failure -> verify ErrorState renders
+- Verify existing happy path still works
+
+**MR 2**
+
+1. Modify `UserPage.vue`:
+
+- Import `ErrorState` component
+- Add `const error = ref(null)`
+- Wrap **all** async calls in try/catch
+- Template: `<ErrorState />` conditional
+
+2. Repeat for:
+
+- `OrganizationPage.vue`
+- `ManageMergeRequestPage.vue`
+- `UserEditPage.vue`
+- `LabelathonPage.vue`
+
+3. Update tests:
+
+- Test each API call failure scenario
+- Verify partial failures don't leave page in broken state
+
+**MR 3**
+
+1. Modify `IssuePage.vue`:
+
+- Import `ErrorState` component
+- Add `const error = ref(null)`
+- Remove error swallowing in inner catch blocks:
+  `     // Delete this
+catch (error) {
+  console.error('Failed to load issues for label:', label, error);
+  return [];
+}
+    `
+- Add outer try/catch around Promise.all:
+  `     try {
+  const results = await Promise.all(queryPromises);
+  // ... process results
+} catch (e) {
+  error.value = e; // ← fail fast
+} finally {
+  busy.value = false;
+}
+    `
+- Template: `<ErrorState />` conditional
+
+2. Update tests:
+
+- Test: one label query fails -> ErrorState shows (fail-fast behavior)
+- Test: all queries succeed -> normal results display
+- Test: network error -> ErrorState shows
 
 **Implement:** [Link to your branch/commits as you work]
 
-**Review:** [Self-review checklist - does it follow GitLab standards?]
+**Review:**
+Self-review checklist:
 
-**Evaluate:** [How will you verify it works?]
+- []`ErrorState` imported in all 10 pages
+- []`error = ref(null)` declared in each page
+- []**All** API calls wrapped in try/catch
+- []`error.value = e` set in catch blocks
+- []Template has `<template v-if="error"><ErrorState /></template>` before main content
+- []No anti-pattern
+- []No `return []` without setting error
+- Tests updated for error scenarios
+- Follows Vue 3 Composition API conventions
+- Commit messages follow GitLab conventions
+- MR descriptions explain what/why clearly
+
+**Evaluate:**
+
+Manual Testing (in GDK):
+
+1. Simulate API failures:
+
+- Open DevTools -> Network tab
+- set throttling to "Offline" or block specific requests
+- Navigate to each modified page
+- Verify `ErrorState` component displays
+
+2. Test normal flow:
+
+- Verify pages load correctly(no regression)
+
+Automated Testing:
+
+1. Run test suite
+2. All existing tests pass
+3. New error scenario tests pass
+
+IssuePage specific:
+
+1. Mock one label query to fail
+2. Verify `ErrorState` shows (fail-fast works)
+3. Verify no silent partial results
 
 ---
 
